@@ -37,6 +37,7 @@ Complaint Reply Drafter | A deployed AI web app that turns a customer complaint 
 - **Week 4, Day 18:** Connecting a browser frontend to a Flask backend (fetch, loading and error states, login session); [Egg Production Tracker](week4/egg-tracker) now has a web page
 - **Week 4, Day 19:** Deploying to Render with gunicorn and environment variables; the [Egg Production Tracker](https://egg-tracker-guss.onrender.com/) is live
 - **Week 4, Day 20:** Project: [Complaint Reply Drafter](week4/complaint-reply), a deployed AI web app (Live: https://complaint-reply-ke.onrender.com/)
+- **Week 5, Day 21:** File automation (move, rename, backup, preview mode, logging); [Document Sorter](week5/document-sorter)
 
 ## Setup
 ```bash

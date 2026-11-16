@@ -12,3 +12,6 @@ venv/
 .DS_Store
 week1/saved/
 week3/pharmacy-chatbot/logs/
+week5/practice_sandbox/
+week5/document-sorter/dummy_firm_docs/
+sort_log.txt
