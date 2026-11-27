@@ -55,6 +55,7 @@ The free host sleeps when idle, so the first load can take about a minute. Login
 ### Week 5: Automation and scraping
 - **Day 21:** File automation (move, rename, backup, preview mode, logging); [Document Sorter](week5/document-sorter)
 - **Day 22:** Web scraping basics (`requests`, BeautifulSoup, robots.txt, CSV); [Job Trend Scraper](week5/job-trend-scraper)
+- **Day 23:** Email and notification automation (`smtplib`, Gmail App Password, HTML reports, scheduling); [Shop Daily Sales Email](week5/shop-sales-emailer)
 
 ## Setup
 ```bash
@@ -71,6 +72,9 @@ ORDERS_API_KEY=your_key_here
 EGGS_API_KEY=your_key_here
 EGGS_ADMIN_PASSWORD=your_value_here
 FLASK_SECRET_KEY=your_key_here
+GMAIL_ADDRESS=your_address_here
+GMAIL_APP_PASSWORD=your_app_password_here
+REPORT_TO=where_to_send_the_report
 ```
 Optional: `DAILY_LIMIT` and `HOURLY_PER_IP` set the usage limits for the complaint reply app.
 
@@ -112,6 +116,9 @@ python week5/document-sorter/sorter.py
 python week5/day22_scraping_practice.py
 python week5/job-trend-scraper/scraper.py
 python week5/job-trend-scraper/scraper.py --pages 1
+python week5/shop-sales-emailer/emailer.py            # preview only
+python week5/shop-sales-emailer/emailer.py --send     # really send the email
+python week5/shop-sales-emailer/scheduler.py          # send every day at 18:00
 ```
 
 ## Deployment
