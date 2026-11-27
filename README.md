@@ -56,10 +56,11 @@ The free host sleeps when idle, so the first load can take about a minute. Login
 - **Day 21:** File automation (move, rename, backup, preview mode, logging); [Document Sorter](week5/document-sorter)
 - **Day 22:** Web scraping basics (`requests`, BeautifulSoup, robots.txt, CSV); [Job Trend Scraper](week5/job-trend-scraper)
 - **Day 23:** Email and notification automation (`smtplib`, Gmail App Password, HTML reports, scheduling); [Shop Daily Sales Email](week5/shop-sales-emailer)
+- **Day 25:** Project: [Invoice Reminder Tool](week5/invoice-reminders), drafts polite reminders for overdue invoices from an Excel sheet and runs on a schedule
 
 ## Setup
 ```bash
-pip install requests python-dotenv anthropic flask beautifulsoup4
+pip install requests python-dotenv anthropic flask beautifulsoup4 openpyxl
 ```
 
 Create a `.env` file in the project root (see `.env.example`). It is never committed.
@@ -119,6 +120,8 @@ python week5/job-trend-scraper/scraper.py --pages 1
 python week5/shop-sales-emailer/emailer.py            # preview only
 python week5/shop-sales-emailer/emailer.py --send     # really send the email
 python week5/shop-sales-emailer/scheduler.py          # send every day at 18:00
+python week5/invoice-reminders/reminders.py
+.\week5\invoice-reminders\schedule_daily.bat
 ```
 
 ## Deployment

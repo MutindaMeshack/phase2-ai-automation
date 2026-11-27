@@ -19,3 +19,6 @@ week5/practice_output/
 week5/job-trend-scraper/output/
 week5/shop-sales-emailer/preview.html
 week5/shop-sales-emailer/email_log.txt
+week5/invoice-reminders/invoices.xlsx
+week5/invoice-reminders/Outbox/
+week5/invoice-reminders/run_log.txt
