@@ -58,9 +58,12 @@ The free host sleeps when idle, so the first load can take about a minute. Login
 - **Day 23:** Email and notification automation (`smtplib`, Gmail App Password, HTML reports, scheduling); [Shop Daily Sales Email](week5/shop-sales-emailer)
 - **Day 25:** Project: [Invoice Reminder Tool](week5/invoice-reminders), drafts polite reminders for overdue invoices from an Excel sheet and runs on a schedule
 
+### Week 6: Advanced AI applications 
+- **Day 26:** Working with documents (PDF text extraction, chunking, Word reports, document Q&A); [PDF Question Answerer](week6/pdf-qa)
+
 ## Setup
 ```bash
-pip install requests python-dotenv anthropic flask beautifulsoup4 openpyxl
+pip install requests python-dotenv anthropic flask beautifulsoup4 openpyxl pypdf python-docx
 ```
 
 Create a `.env` file in the project root (see `.env.example`). It is never committed.
@@ -122,6 +125,10 @@ python week5/shop-sales-emailer/emailer.py --send     # really send the email
 python week5/shop-sales-emailer/scheduler.py          # send every day at 18:00
 python week5/invoice-reminders/reminders.py
 .\week5\invoice-reminders\schedule_daily.bat
+
+# Week 6
+python week6/day26_practice.py
+python week6/pdf-qa/pdf_qa.py week6/pdf-qa/sample_contract.pdf
 ```
 
 ## Deployment
