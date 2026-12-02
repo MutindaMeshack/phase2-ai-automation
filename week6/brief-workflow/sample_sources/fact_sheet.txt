@@ -1,0 +1,13 @@
+Demo Tea Co. fact sheet (fictional, for software testing)
+
+Demo Tea Co. is a family-run tea packer based in Limuru. It was founded in 2016 and packs black tea grown by 340 smallholder farmers in Kericho and Nandi.
+
+Products: Everyday Black (100 tea bags, KES 280), Morning Strong (50 tea bags, KES 190), Masala Blend (25 tea bags, KES 150).
+
+Packaging is fully recyclable. Every pack shows the farmers' cooperative the tea came from.
+
+Delivery within Nairobi is free for orders above KES 1,500. Orders outside Nairobi are sent by courier in 2 to 3 days.
+
+Customers can pay by M-Pesa or on delivery.
+
+Target customers: offices, small hotels and households in Nairobi and Kiambu.
