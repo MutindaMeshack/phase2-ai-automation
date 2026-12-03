@@ -29,3 +29,4 @@ week6/brief-workflow/workflow_log.txt
 week6/complaint-reply-client-pack/config.env
 week6/complaint-reply-client-pack/logs/
 *.zip
+.pytest_cache/

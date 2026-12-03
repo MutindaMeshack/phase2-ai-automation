@@ -13,13 +13,18 @@ The free host sleeps when idle, so the first load can take about a minute. Login
 ## Featured projects
 | Project | What it does | Folder |
 |---|---|---|
-| Complaint Reply Drafter | A deployed AI web app that drafts replies to customer complaints | [week4/complaint-reply](week4/complaint-reply) |
-| Egg Production Tracker | REST API (GET, POST, PUT, DELETE) plus a web page with login | [week4/egg-tracker](week4/egg-tracker) |
+| Complaint Reply Client Pack | The complaint app packaged for a client: settings file, plain-language errors, client guide, service description and automated tests | [week6/complaint-reply-client-pack](week6/complaint-reply-client-pack) |
+| Brief Workflow | A multi-step AI workflow that turns source files into a checked campaign brief, with checkpoints and resume | [week6/brief-workflow](week6/brief-workflow) |
+| PDF Question Answerer | Answers questions about a PDF and cites the page | [week6/pdf-qa](week6/pdf-qa) |
+| Invoice Reminder Tool | Drafts polite reminders for overdue invoices from an Excel sheet and runs on a schedule | [week5/invoice-reminders](week5/invoice-reminders) |
+| Shop Daily Sales Email | Emails a daily sales and stock summary from CSV files | [week5/shop-sales-emailer](week5/shop-sales-emailer) |
 | Job Trend Scraper | Collects listings from a practice site into a CSV, with robots.txt checks and a delay between requests | [week5/job-trend-scraper](week5/job-trend-scraper) |
 | Document Sorter | Sorts and backs up files, with preview mode and logging | [week5/document-sorter](week5/document-sorter) |
+| Complaint Reply Drafter | A deployed AI web app that drafts replies to customer complaints | [week4/complaint-reply](week4/complaint-reply) |
+| Egg Production Tracker | REST API (GET, POST, PUT, DELETE) plus a web page with login | [week4/egg-tracker](week4/egg-tracker) |
+| Customer Balance Lookup | A Flask web tool for a hardware shop | [week4/hardware-balance](week4/hardware-balance) |
 | Chama FAQ Bot | Answers chama members' questions from a knowledge base | [week3/chama-bot](week3/chama-bot) |
 | Tea Harvest Weather Agent | A tool-using AI agent that checks weather for harvest decisions | [week3/tea-harvest-agent](week3/tea-harvest-agent) |
-| Customer Balance Lookup | A Flask web tool for a hardware shop | [week4/hardware-balance](week4/hardware-balance) |
 | Dairy Co-op Payment Calculator | Calculates member payments for a dairy co-op (simulated client project) | [week2/dairy-calculator](week2/dairy-calculator) |
 | KES Currency Tracker | A command-line tool that converts KES to USD, EUR and GBP with live rates | [week1/kes-currency-tracker](week1/kes-currency-tracker) |
 | Travel Weather Tool | Chains two APIs: live weather, then country facts, saved to JSON | [week1/day3_travel_info.py](week1/day3_travel_info.py) |
@@ -58,14 +63,16 @@ The free host sleeps when idle, so the first load can take about a minute. Login
 - **Day 23:** Email and notification automation (`smtplib`, Gmail App Password, HTML reports, scheduling); [Shop Daily Sales Email](week5/shop-sales-emailer)
 - **Day 25:** Project: [Invoice Reminder Tool](week5/invoice-reminders), drafts polite reminders for overdue invoices from an Excel sheet and runs on a schedule
 
-### Week 6: Advanced AI applications 
+### Week 6: Advanced AI applications
 - **Day 26:** Working with documents (PDF text extraction, chunking, Word reports, document Q&A); [PDF Question Answerer](week6/pdf-qa)
 - **Day 27:** Multi-step AI workflows (chained calls, checking each step, checkpoints and resume); [Brief Workflow](week6/brief-workflow)
 - **Day 28:** Productizing an AI app (config files, plain-language errors, client guide, service description); [Complaint Reply Client Pack](week6/complaint-reply-client-pack)
+- **Day 29:** Testing and reliability (pytest, a fake AI for fast free tests, retries and timeouts, safe error logging). 32 tests on the [Complaint Reply Client Pack](week6/complaint-reply-client-pack) found and fixed 4 bugs: failed requests used up the visitor's allowance, crashes returned an unreadable HTML page, the retry and timeout settings could outlast the server limit, and failures were not logged
 
 ## Setup
 ```bash
-pip install requests python-dotenv anthropic flask beautifulsoup4 openpyxl pypdf python-docx
+pip install requests python-dotenv anthropic flask beautifulsoup4 openpyxl pypdf python-docx schedule
+pip install pytest    # only needed to run the tests
 ```
 
 Create a `.env` file in the project root (see `.env.example`). It is never committed.
@@ -82,7 +89,9 @@ GMAIL_ADDRESS=your_address_here
 GMAIL_APP_PASSWORD=your_app_password_here
 REPORT_TO=where_to_send_the_report
 ```
-Optional: `DAILY_LIMIT` and `HOURLY_PER_IP` set the usage limits for the complaint reply app.
+Optional: `DAILY_LIMIT` and `HOURLY_PER_IP` set the usage limits for the complaint reply apps.
+
+The Complaint Reply Client Pack keeps the business details (name, sign-off, tone, language) in its own `config.env`: copy `config.env.example` and fill it in. The AI key still comes from `.env`.
 
 Where to get keys: openweathermap.org, exchangerate-api.com, restcountries.com and the Anthropic Console.
 
@@ -133,6 +142,7 @@ python week6/day26_practice.py
 python week6/pdf-qa/pdf_qa.py week6/pdf-qa/sample_contract.pdf
 python week6/brief-workflow/workflow.py "Campaign brief for Demo Tea Co. aimed at Nairobi offices" --sources week6/brief-workflow/sample_sources
 python week6/complaint-reply-client-pack/app.py
+python -m pytest week6/complaint-reply-client-pack/tests -v
 ```
 
 ## Deployment
@@ -148,3 +158,4 @@ Secrets are set in Render's Environment tab and are never in the code.
 ## Notes
 - Generated files (logs, CSV output, dummy test folders) are kept out of Git through `.gitignore`.
 - The scraper reads robots.txt, waits between requests and collects no personal data. See its README for the legal checks I would do before scraping a real site.
+- The Week 6 tests replace the AI with a fake, so they run in seconds, cost nothing and need no API key.

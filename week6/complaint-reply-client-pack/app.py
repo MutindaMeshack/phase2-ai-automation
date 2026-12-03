@@ -15,27 +15,48 @@ On a host such as Render the start command is:
     gunicorn app:app --workers 1 --threads 4 --timeout 60
 (one worker, because the usage limits below are kept in memory)
 
-Environment variables or config.env settings: see config.env.example.
-Also optional:
-    TRUST_PROXY         set to 1 on Render so visitors' own IP addresses are used
-    DAILY_LIMIT         optional, replies per day in total (default 150)
-    HOURLY_PER_IP       optional, replies per visitor per hour (default 8)
+Problems are written to logs/errors.log. The complaint text is never logged:
+only its length and a short hash, so a repeated failure can be recognised.
 """
 
+import hashlib
 import logging
 import os
 import threading
 import time
+import uuid
 from collections import deque
 from datetime import date
+from logging.handlers import RotatingFileHandler
+from pathlib import Path
 
 import anthropic
 from flask import Flask, jsonify, render_template, request
+from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from settings import ConfigError, load_settings
 
-logging.basicConfig(level=logging.INFO)
+BASE = Path(__file__).resolve().parent
+
+
+def setup_logging():
+    logging.basicConfig(level=logging.INFO)
+    if os.getenv("DISABLE_FILE_LOG") == "1":  # used by the tests
+        return
+    try:
+        log_dir = BASE / "logs"
+        log_dir.mkdir(parents=True, exist_ok=True)
+        handler = RotatingFileHandler(log_dir / "errors.log", maxBytes=1_000_000, backupCount=3, encoding="utf-8")
+    except OSError:
+        logging.warning("Could not create logs/errors.log, so problems will only show in this window.")
+        return
+    handler.setLevel(logging.WARNING)
+    handler.setFormatter(logging.Formatter("%(asctime)s | %(levelname)s | %(message)s"))
+    logging.getLogger().addHandler(handler)
+
+
+setup_logging()
 
 try:
     SETTINGS = load_settings()
@@ -43,6 +64,12 @@ except ConfigError as e:
     raise SystemExit(f"\nSETUP PROBLEM: {e}\n")
 
 MODEL = "claude-haiku-5-5"
+
+# One request can take up to (API_RETRIES + 1) x API_TIMEOUT seconds plus short pauses between tries.
+# That must stay under the 60 seconds gunicorn allows (and the 75 seconds the web page waits).
+# The AI client retries rate limits, server errors and connection problems by itself, with a growing pause.
+API_TIMEOUT = 15.0
+API_RETRIES = 2
 
 
 def read_limit(name, default):
@@ -118,7 +145,7 @@ app.config["MAX_CONTENT_LENGTH"] = 8000  # reject very large request bodies
 if os.getenv("TRUST_PROXY") == "1":
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1)
 
-client = anthropic.Anthropic(api_key=SETTINGS.api_key, timeout=30.0, max_retries=1)
+client = anthropic.Anthropic(api_key=SETTINGS.api_key, timeout=API_TIMEOUT, max_retries=API_RETRIES)
 
 _lock = threading.Lock()
 _ip_hits = {}  # visitor address -> timestamps of recent requests
@@ -127,6 +154,12 @@ _day = {"date": None, "count": 0}
 
 def fail(message, status):
     return jsonify({"error": message}), status
+
+
+def fingerprint(text):
+    """Length and a short hash: enough to spot the same input twice, without storing it."""
+    digest = hashlib.sha256(text.encode("utf-8")).hexdigest()[:8]
+    return f"len={len(text)} hash={digest}"
 
 
 def check_limits(ip):
@@ -154,6 +187,16 @@ def check_limits(ip):
     return None
 
 
+def release_slot(ip):
+    """Give the allowance back when the AI service failed, so a failure costs the customer nothing."""
+    with _lock:
+        hits = _ip_hits.get(ip)
+        if hits:
+            hits.pop()
+        if _day["count"] > 0:
+            _day["count"] -= 1
+
+
 @app.after_request
 def add_headers(response):
     response.headers["Cache-Control"] = "no-store"
@@ -161,11 +204,12 @@ def add_headers(response):
     return response
 
 
-@app.errorhandler(404)
-@app.errorhandler(405)
-@app.errorhandler(413)
-def http_error(error):
-    return jsonify({"error": error.description}), error.code
+@app.errorhandler(Exception)
+def handle_error(error):
+    if isinstance(error, HTTPException):
+        return jsonify({"error": error.description}), error.code
+    app.logger.exception("Unexpected error on %s", request.path)
+    return jsonify({"error": "Something went wrong. Please try again."}), 500
 
 
 @app.route("/")
@@ -175,6 +219,7 @@ def home():
 
 @app.route("/api/reply", methods=["POST"])
 def reply():
+    request_id = uuid.uuid4().hex[:8]
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
         return fail('Send JSON like {"complaint": "..."}', 400)
@@ -188,10 +233,13 @@ def reply():
     if len(complaint) > MAX_COMPLAINT_LENGTH:
         return fail(f"Please keep the complaint under {MAX_COMPLAINT_LENGTH} characters.", 400)
 
-    blocked = check_limits(request.remote_addr or "unknown")
+    ip = request.remote_addr or "unknown"
+    blocked = check_limits(ip)
     if blocked:
         return fail(blocked, 429)
 
+    who = f"rid={request_id} {fingerprint(complaint)}"
+    started = time.time()
     try:
         message = client.messages.create(
             model=MODEL,
@@ -200,24 +248,36 @@ def reply():
             messages=[{"role": "user", "content": f"<complaint>{complaint}</complaint>"}],
         )
     except anthropic.AuthenticationError:
-        app.logger.error("Anthropic rejected the API key")
+        release_slot(ip)
+        app.logger.error("%s | Anthropic rejected the API key", who)
         return fail(f"The reply service is not set up correctly. Please contact {SETTINGS.support_contact}.", 500)
     except anthropic.RateLimitError:
+        release_slot(ip)
+        app.logger.warning("%s | AI service rate limit, retries used up", who)
         return fail("The AI service is busy. Please try again in a minute.", 503)
+    except anthropic.APITimeoutError:
+        release_slot(ip)
+        app.logger.warning("%s | AI service timed out after %.0fs", who, time.time() - started)
+        return fail("The AI service took too long to answer. Please try again.", 503)
     except anthropic.APIConnectionError:
+        release_slot(ip)
+        app.logger.warning("%s | could not reach the AI service", who)
         return fail("Could not reach the AI service. Check your internet and try again.", 503)
     except anthropic.APIStatusError as err:
-        app.logger.error("Anthropic API error, status %s", err.status_code)
+        release_slot(ip)
+        app.logger.error("%s | AI service error, status %s", who, err.status_code)
         return fail("The AI service had a problem. Please try again later.", 502)
 
     text = "".join(b.text for b in message.content if b.type == "text").strip()
     if not text:
+        app.logger.error("%s | the AI returned no text", who)
         return fail("The AI did not return a reply. Please try again.", 502)
     if message.stop_reason == "max_tokens":
-        app.logger.warning("A reply was cut off by max_tokens")
+        app.logger.warning("%s | a reply was cut off by max_tokens", who)
 
-    # Token counts only: the complaint and the reply are never logged
-    app.logger.info("reply ok: tokens in=%s out=%s", message.usage.input_tokens, message.usage.output_tokens)
+    # Token counts and timing only: the complaint and the reply are never logged
+    app.logger.info("rid=%s reply ok: tokens in=%s out=%s, %.1fs", request_id,
+                    message.usage.input_tokens, message.usage.output_tokens, time.time() - started)
     return jsonify({"reply": text})
 
 
