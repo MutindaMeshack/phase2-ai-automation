@@ -26,3 +26,6 @@ week6/practice_output/
 week6/practice_pdfs/
 week6/brief-workflow/runs/
 week6/brief-workflow/workflow_log.txt
+week6/complaint-reply-client-pack/config.env
+week6/complaint-reply-client-pack/logs/
+*.zip

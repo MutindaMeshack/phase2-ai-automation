@@ -61,6 +61,7 @@ The free host sleeps when idle, so the first load can take about a minute. Login
 ### Week 6: Advanced AI applications 
 - **Day 26:** Working with documents (PDF text extraction, chunking, Word reports, document Q&A); [PDF Question Answerer](week6/pdf-qa)
 - **Day 27:** Multi-step AI workflows (chained calls, checking each step, checkpoints and resume); [Brief Workflow](week6/brief-workflow)
+- **Day 28:** Productizing an AI app (config files, plain-language errors, client guide, service description); [Complaint Reply Client Pack](week6/complaint-reply-client-pack)
 
 ## Setup
 ```bash
@@ -131,6 +132,7 @@ python week5/invoice-reminders/reminders.py
 python week6/day26_practice.py
 python week6/pdf-qa/pdf_qa.py week6/pdf-qa/sample_contract.pdf
 python week6/brief-workflow/workflow.py "Campaign brief for Demo Tea Co. aimed at Nairobi offices" --sources week6/brief-workflow/sample_sources
+python week6/complaint-reply-client-pack/app.py
 ```
 
 ## Deployment
