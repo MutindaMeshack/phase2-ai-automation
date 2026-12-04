@@ -13,6 +13,7 @@ The free host sleeps when idle, so the first load can take about a minute. Login
 ## Featured projects
 | Project | What it does | Folder |
 |---|---|---|
+| Content Pipeline | One topic in; a blog post, five tweets and a LinkedIn post out. Each step is checked, with tests, safe logging and a web page | [week6/content-pipeline](week6/content-pipeline) |
 | Complaint Reply Client Pack | The complaint app packaged for a client: settings file, plain-language errors, client guide, service description and automated tests | [week6/complaint-reply-client-pack](week6/complaint-reply-client-pack) |
 | Brief Workflow | A multi-step AI workflow that turns source files into a checked campaign brief, with checkpoints and resume | [week6/brief-workflow](week6/brief-workflow) |
 | PDF Question Answerer | Answers questions about a PDF and cites the page | [week6/pdf-qa](week6/pdf-qa) |
@@ -68,6 +69,7 @@ The free host sleeps when idle, so the first load can take about a minute. Login
 - **Day 27:** Multi-step AI workflows (chained calls, checking each step, checkpoints and resume); [Brief Workflow](week6/brief-workflow)
 - **Day 28:** Productizing an AI app (config files, plain-language errors, client guide, service description); [Complaint Reply Client Pack](week6/complaint-reply-client-pack)
 - **Day 29:** Testing and reliability (pytest, a fake AI for fast free tests, retries and timeouts, safe error logging). 32 tests on the [Complaint Reply Client Pack](week6/complaint-reply-client-pack) found and fixed 4 bugs: failed requests used up the visitor's allowance, crashes returned an unreadable HTML page, the retry and timeout settings could outlast the server limit, and failures were not logged
+- **Day 30:** Project: [Content Pipeline](week6/content-pipeline), a multi-step AI app that turns one topic into a blog post, five tweets and a LinkedIn post. It checks every step, detects answers that were cut off, flags numbers and placeholders for the owner to check, and has 75 tests, safe logging and a web page
 
 ## Setup
 ```bash
@@ -89,9 +91,9 @@ GMAIL_ADDRESS=your_address_here
 GMAIL_APP_PASSWORD=your_app_password_here
 REPORT_TO=where_to_send_the_report
 ```
-Optional: `DAILY_LIMIT` and `HOURLY_PER_IP` set the usage limits for the complaint reply apps.
+Optional: `DAILY_LIMIT` and `HOURLY_PER_IP` set the usage limits for the complaint reply apps and the content pipeline.
 
-The Complaint Reply Client Pack keeps the business details (name, sign-off, tone, language) in its own `config.env`: copy `config.env.example` and fill it in. The AI key still comes from `.env`.
+The Complaint Reply Client Pack and the Content Pipeline keep their business details (name, tone, language and so on) in their own `config.env`: copy the `config.env.example` in each folder and fill it in. The AI key still comes from `.env`.
 
 Where to get keys: openweathermap.org, exchangerate-api.com, restcountries.com and the Anthropic Console.
 
@@ -143,6 +145,8 @@ python week6/pdf-qa/pdf_qa.py week6/pdf-qa/sample_contract.pdf
 python week6/brief-workflow/workflow.py "Campaign brief for Demo Tea Co. aimed at Nairobi offices" --sources week6/brief-workflow/sample_sources
 python week6/complaint-reply-client-pack/app.py
 python -m pytest week6/complaint-reply-client-pack/tests -v
+python week6/content-pipeline/app.py
+python -m pytest week6/content-pipeline/tests -v
 ```
 
 ## Deployment
@@ -158,4 +162,4 @@ Secrets are set in Render's Environment tab and are never in the code.
 ## Notes
 - Generated files (logs, CSV output, dummy test folders) are kept out of Git through `.gitignore`.
 - The scraper reads robots.txt, waits between requests and collects no personal data. See its README for the legal checks I would do before scraping a real site.
-- The Week 6 tests replace the AI with a fake, so they run in seconds, cost nothing and need no API key.
+- The Week 6 tests (Complaint Reply Client Pack and Content Pipeline) replace the AI with a fake, so they run in seconds, cost nothing and need no API key.

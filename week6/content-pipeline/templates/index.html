@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Content packages for {{ business_name }}</title>
+<style>
+  :root { --ink:#1f2933; --muted:#52606d; --line:#d9e2ec; --bg:#f5f7fa; --card:#fff; --accent:#1a6b4f; --accent-dark:#14523d; --warn-bg:#fff7e0; --warn-line:#e8b931; --error:#b42318; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); line-height:1.55; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 24px; }
+  form, .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+  label { display:block; font-weight:600; margin: 14px 0 4px; }
+  label:first-child { margin-top: 0; }
+  .hint { font-weight: 400; color: var(--muted); font-size: .9rem; }
+  input, select, textarea { width:100%; padding: 10px 12px; font: inherit; border:1px solid #9aa5b1; border-radius:8px; background:#fff; color:var(--ink); }
+  input:focus, select:focus, textarea:focus, button:focus-visible { outline: 3px solid #9ad4bd; outline-offset: 1px; }
+  .row { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+  @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+  button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color:#fff; padding: 10px 16px; font-weight: 600; }
+  button:hover { background: var(--accent-dark); }
+  button:disabled { opacity: .6; cursor: not-allowed; }
+  button.secondary { background:#fff; color: var(--accent); padding: 6px 12px; font-size: .9rem; }
+  button.secondary:hover { background:#eef7f3; }
+  #go { margin-top: 18px; width: 100%; font-size: 1.05rem; padding: 12px; }
+  #status { color: var(--muted); margin: 16px 0 0; min-height: 1.5em; }
+  .error { margin-top: 16px; padding: 12px 14px; border: 1px solid var(--error); border-radius: 8px; background: #fef3f2; color: var(--error); }
+  .notes { margin-top: 24px; padding: 12px 16px; border: 1px solid var(--warn-line); background: var(--warn-bg); border-radius: 8px; }
+  .notes h2 { font-size: 1rem; margin: 0 0 6px; }
+  .notes ul { margin: 0; padding-left: 20px; }
+  .card { margin-top: 20px; }
+  .card-head { display:flex; justify-content: space-between; align-items:center; gap: 12px; margin-bottom: 10px; }
+  .card-head h2 { font-size: 1.1rem; margin: 0; }
+  #blog h2 { font-size: 1.3rem; margin: 0 0 8px; }
+  #blog h3 { font-size: 1.1rem; margin: 18px 0 4px; }
+  #blog p, #linkedin { margin: 0 0 12px; }
+  #linkedin { white-space: pre-wrap; }
+  ol.tweets { list-style: none; margin: 0; padding: 0; }
+  ol.tweets li { border-top: 1px solid var(--line); padding: 12px 0; }
+  ol.tweets li:first-child { border-top: 0; padding-top: 0; }
+  .tweet-text { white-space: pre-wrap; margin: 0 0 6px; }
+  .tweet-foot { display:flex; justify-content: space-between; align-items:center; color: var(--muted); font-size: .9rem; }
+  .actions { margin-top: 20px; display:flex; gap: 12px; flex-wrap: wrap; }
+  .actions button { padding: 10px 16px; }
+  footer { margin-top: 32px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Content packages for {{ business_name }}</h1>
+  <p class="lead">Type a topic and get a blog post, five tweets and a LinkedIn post. Read everything before you publish.</p>
+
+  <form id="form">
+    <label for="topic">Topic <span class="hint">what the content is about</span></label>
+    <input id="topic" maxlength="300" required placeholder="For example: Why a WhatsApp catalogue makes ordering easier">
+
+    <label for="audience">Who is it for? <span class="hint">optional</span></label>
+    <input id="audience" maxlength="200" placeholder="{{ default_audience }}">
+
+    <div class="row">
+      <div>
+        <label for="tone">Tone</label>
+        <select id="tone">
+          <option value="professional" {% if default_tone == 'professional' %}selected{% endif %}>Professional</option>
+          <option value="friendly" {% if default_tone == 'friendly' %}selected{% endif %}>Friendly</option>
+          <option value="energetic" {% if default_tone == 'energetic' %}selected{% endif %}>Energetic</option>
+        </select>
+      </div>
+      <div>
+        <label for="language">Language</label>
+        <select id="language">
+          <option value="english" {% if default_language == 'english' %}selected{% endif %}>English</option>
+          <option value="swahili" {% if default_language == 'swahili' %}selected{% endif %}>Swahili</option>
+        </select>
+      </div>
+    </div>
+
+    <label for="notes">Facts about your business <span class="hint">optional: products, offers, delivery, opening hours. The content will use only these facts.</span></label>
+    <textarea id="notes" rows="4" maxlength="3000"></textarea>
+
+    <button id="go" type="submit">Create content package</button>
+  </form>
+
+  <p id="status" role="status"></p>
+  <div id="error" class="error" role="alert" hidden></div>
+
+  <section id="results" hidden>
+    <div id="review" class="notes" hidden>
+      <h2>Before you publish</h2>
+      <ul id="review-list"></ul>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Blog post</h2><button type="button" class="secondary" data-copy="blog">Copy</button></div>
+      <div id="blog"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Tweets</h2></div>
+      <ol class="tweets" id="tweets"></ol>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>LinkedIn post</h2><button type="button" class="secondary" data-copy="linkedin">Copy</button></div>
+      <div id="linkedin"></div>
+    </div>
+
+    <div class="actions">
+      <button type="button" id="download">Download everything (.md)</button>
+    </div>
+  </section>
+
+  <footer>This is an AI draft. It can get facts wrong, so check names, prices and claims before you publish. Your topic and notes are sent to the Claude API and are not stored by this tool.</footer>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let current = null;   // the last package, kept for copying and downloading
+let timer = null;
+
+function setBusy(busy) {
+  $("go").disabled = busy;
+  $("go").textContent = busy ? "Working..." : "Create content package";
+}
+
+function startTimer() {
+  const began = Date.now();
+  $("status").textContent = "Working on it. This usually takes 20 to 40 seconds. Please keep this page open.";
+  timer = setInterval(() => {
+    const s = Math.round((Date.now() - began) / 1000);
+    $("status").textContent = "Working on it, " + s + " seconds so far. This usually takes 20 to 40 seconds.";
+  }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(timer);
+  $("status").textContent = "";
+}
+
+function showError(message) {
+  $("error").textContent = message;
+  $("error").hidden = false;
+}
+
+// AI text is always put on the page with textContent, never innerHTML, so it cannot run code.
+function renderBlog(text) {
+  const box = $("blog");
+  box.replaceChildren();
+  let paragraph = [];
+  const flush = () => {
+    if (paragraph.length) {
+      const p = document.createElement("p");
+      p.textContent = paragraph.join(" ");
+      box.appendChild(p);
+      paragraph = [];
+    }
+  };
+  for (const line of text.split("\n")) {
+    const trimmed = line.trim();
+    if (trimmed.startsWith("## ")) {
+      flush();
+      const h = document.createElement("h3");
+      h.textContent = trimmed.slice(3);
+      box.appendChild(h);
+    } else if (trimmed.startsWith("# ")) {
+      flush();
+      const h = document.createElement("h2");
+      h.textContent = trimmed.slice(2);
+      box.appendChild(h);
+    } else if (trimmed === "") {
+      flush();
+    } else {
+      paragraph.push(trimmed);
+    }
+  }
+  flush();
+}
+
+async function copyText(text, button) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (e) {
+    const area = document.createElement("textarea");   // fallback for pages not on https
+    area.value = text;
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand("copy");
+    area.remove();
+  }
+  const old = button.textContent;
+  button.textContent = "Copied";
+  setTimeout(() => { button.textContent = old; }, 1500);
+}
+
+function render(pack) {
+  current = pack;
+
+  const list = $("review-list");
+  list.replaceChildren();
+  for (const note of pack.notes) {
+    const li = document.createElement("li");
+    li.textContent = note;
+    list.appendChild(li);
+  }
+  $("review").hidden = pack.notes.length === 0;
+
+  renderBlog(pack.blog);
+
+  const tweets = $("tweets");
+  tweets.replaceChildren();
+  pack.tweets.forEach((tweet, i) => {
+    const li = document.createElement("li");
+    const text = document.createElement("p");
+    text.className = "tweet-text";
+    text.textContent = tweet;
+    const foot = document.createElement("div");
+    foot.className = "tweet-foot";
+    const count = document.createElement("span");
+    count.textContent = tweet.length + " / 280 characters";
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "secondary";
+    copy.textContent = "Copy";
+    copy.addEventListener("click", () => copyText(tweet, copy));
+    foot.append(count, copy);
+    li.append(text, foot);
+    tweets.appendChild(li);
+  });
+
+  $("linkedin").textContent = pack.linkedin;
+  $("results").hidden = false;
+  $("results").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function everythingAsMarkdown(pack) {
+  const tweets = pack.tweets.map((t, i) => (i + 1) + ". " + t).join("\n\n");
+  return pack.blog + "\n\n---\n\n## Tweets\n\n" + tweets + "\n\n---\n\n## LinkedIn post\n\n" + pack.linkedin + "\n";
+}
+
+document.querySelectorAll("[data-copy]").forEach((button) => {
+  button.addEventListener("click", () => {
+    if (current) copyText(current[button.dataset.copy], button);
+  });
+});
+
+$("download").addEventListener("click", () => {
+  if (!current) return;
+  const blob = new Blob([everythingAsMarkdown(current)], { type: "text/markdown;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "content-package.md";
+  link.click();
+  URL.revokeObjectURL(url);
+});
+
+$("form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  $("error").hidden = true;
+  $("results").hidden = true;
+  setBusy(true);
+  startTimer();
+
+  const controller = new AbortController();
+  const giveUp = setTimeout(() => controller.abort(), 115000);   // a little longer than the server's own limit
+
+  try {
+    const response = await fetch("/api/package", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        topic: $("topic").value,
+        audience: $("audience").value,
+        tone: $("tone").value,
+        language: $("language").value,
+        source_notes: $("notes").value,
+      }),
+      signal: controller.signal,
+    });
+    let data = null;
+    try { data = await response.json(); } catch (e) { /* the host sent a page that is not JSON */ }
+    if (!response.ok || !data) {
+      showError((data && data.error) || "Something went wrong. Please try again in a minute.");
+    } else {
+      render(data);
+    }
+  } catch (e) {
+    showError(e.name === "AbortError"
+      ? "This took too long. Please try again."
+      : "Could not reach the service. Check your internet and try again.");
+  } finally {
+    clearTimeout(giveUp);
+    stopTimer();
+    setBusy(false);
+  }
+});
+</script>
+</body>
+</html>

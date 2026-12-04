@@ -30,3 +30,6 @@ week6/complaint-reply-client-pack/config.env
 week6/complaint-reply-client-pack/logs/
 *.zip
 .pytest_cache/
+logs/
+*.log
+config.env
