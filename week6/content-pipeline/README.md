@@ -4,6 +4,9 @@ Turns one topic into a blog post, five tweets and a LinkedIn post, written in a 
 
 **What it does:** The owner types a topic and a few facts about the business, and gets a content package to review and publish.
 
+**Live demo:** https://content-pipeline-yyhx.onrender.com
+(Free hosting, so the first load after a quiet spell can take about a minute. It runs on a demo business with a daily limit, so it may stop if the limit is used up.)
+
 **Who it helps:** Small businesses and freelance marketers in Kenya who need regular social media and blog content but have little time to write it.
 
 **Problem it solves:** Writing a blog post and matching social posts by hand takes time that many small business owners do not have. This gives a checked first draft in about 15 to 30 seconds, and tells the owner what to check before publishing.
