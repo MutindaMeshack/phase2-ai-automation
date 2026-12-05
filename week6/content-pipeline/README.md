@@ -11,7 +11,7 @@ Turns one topic into a blog post, five tweets and a LinkedIn post, written in a 
 
 **Problem it solves:** Writing a blog post and matching social posts by hand takes time that many small business owners do not have. This gives a checked first draft in about 15 to 30 seconds, and tells the owner what to check before publishing.
 
-![Content Pipeline showing a blog post, tweets and a LinkedIn post](content-pipeline-example.png)
+![Content Pipeline showing a blog post, tweets and a LinkedIn post](content-pipeline-example.jpg)
 
 ## How it works
 It is a multi-step workflow. Each step is a separate AI call, and each answer is checked before the next step runs.
