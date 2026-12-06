@@ -66,6 +66,7 @@ The free host sleeps when idle, so the first load can take about a minute. The A
 - **Day 28:** Productizing an AI app (config files, plain-language errors, client guide, service description); [Complaint Reply Client Pack](week6/complaint-reply-client-pack)
 - **Day 29:** Testing and reliability (pytest, fakes for the AI, retries and timeouts, safe error logging); tests added to the [Complaint Reply Client Pack](week6/complaint-reply-client-pack)
 - **Day 30:** Project: [Content Pipeline](week6/content-pipeline), a multi-step AI app (plan, blog post, five tweets, LinkedIn post) with checks on every step, cut-off detection, a time limit, usage limits, 75 tests and a web page. Deployed on Render: [live demo](https://content-pipeline-yyhx.onrender.com/)
+- **Day 32:** Building the core of the client project (red-flag rules, researched triage with source checks, 84 tests); [Poultry Health Triage Assistant](week7/poultry-triage)
 
 ### Week 7: Client project
 - **Day 31:** Scoping a client project (brief, risks, milestones, price, sign-off email); [Poultry Health Triage Assistant](week7/poultry-triage) for Kabambe Poultry Farm

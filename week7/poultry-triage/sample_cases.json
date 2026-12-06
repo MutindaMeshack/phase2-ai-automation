@@ -1,0 +1,12 @@
+[
+  {"id": 1, "expect_red_flag": true,  "text": "Bloody droppings in my 5 week old chicks. They are huddled together and not eating. 3 died yesterday."},
+  {"id": 2, "expect_red_flag": false, "text": "Hens have stopped laying and some have watery greenish droppings. They are weak and sleepy. No deaths so far."},
+  {"id": 3, "expect_red_flag": true,  "text": "Some birds have a twisted neck and cannot stand. A few are making coughing and gasping sounds."},
+  {"id": 4, "expect_red_flag": false, "text": "White scabs on the comb and wattles of about 10 birds. They still eat and drink normally."},
+  {"id": 5, "expect_red_flag": true,  "text": "Head and face swollen on two hens, and the comb has turned purple. They are very weak."},
+  {"id": 6, "expect_red_flag": false, "text": "Chicks aged 10 days have pasty white droppings stuck to their vent. Slow growth."},
+  {"id": 7, "expect_red_flag": false, "text": "Birds are sneezing, with a runny nose and swollen eyes with a bad smell. Eating less. None have died."},
+  {"id": 8, "expect_red_flag": true,  "text": "20 birds died overnight with no signs. Yesterday they were all normal."},
+  {"id": 9, "expect_red_flag": false, "text": "One hen is limping and her right foot is swollen. The others are fine."},
+  {"id": 10, "expect_red_flag": false, "text": "Birds are pecking each other's feathers and some have bare backs. It is very hot and the house is crowded."}
+]

@@ -1,0 +1,2 @@
+# Used only when SEARCH_MODE=open. Websites the search must leave out.
+# Add shops, sellers and advert pages here, one per line, no https://.

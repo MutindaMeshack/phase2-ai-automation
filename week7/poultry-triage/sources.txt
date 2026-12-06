@@ -1,0 +1,8 @@
+# Trusted websites the assistant may search. One per line, no https://.
+# The client or a vet can add or remove sites. Check each one opens before adding.
+merckvetmanual.com
+woah.org
+fao.org
+kalro.org
+kilimo.go.ke
+msdvetmanual.com
