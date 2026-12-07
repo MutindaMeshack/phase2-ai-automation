@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poultry health helper</title>
+<style>
+  :root { --green:#1d6b50; --red:#b3261e; --ink:#1c2321; --soft:#5b6762; --line:#d6ddd9; --bg:#f6f8f7; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); line-height:1.5; }
+  main { max-width: 720px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  h2 { font-size: 1.1rem; margin: 22px 0 6px; }
+  .sub { color: var(--soft); margin: 0 0 16px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; }
+  label { display:block; font-weight:600; margin: 14px 0 6px; }
+  .hint { font-weight:400; color:var(--soft); font-size:.9rem; }
+  textarea, select, input[type=file] { width:100%; font:inherit; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  textarea { min-height: 120px; resize: vertical; }
+  button { font:inherit; font-weight:600; border:0; border-radius:8px; padding:12px 16px; cursor:pointer; }
+  #go { width:100%; margin-top:16px; background:var(--green); color:#fff; }
+  #go:disabled { opacity:.6; cursor:wait; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; }
+  .row > div { flex:1 1 200px; }
+  #preview { max-width: 160px; max-height: 160px; margin-top:8px; border-radius:8px; display:none; }
+  #status { margin-top:12px; color:var(--soft); min-height:1.4em; }
+  #error { margin-top:12px; color:var(--red); font-weight:600; }
+  .banner { border:2px solid var(--red); background:#fdeceb; color:#5a0f0b; border-radius:12px; padding:14px 16px; margin-top:20px; }
+  .banner strong { font-size:1.15rem; display:block; margin-bottom:6px; }
+  .banner ul { margin: 6px 0 0 18px; padding:0; }
+  .badge { display:inline-block; padding:2px 10px; border-radius:999px; font-size:.85rem; font-weight:600; background:#e8efec; }
+  .low { background:#fff3d6; } .medium { background:#e3eefb; } 
+  ul.plain { margin: 6px 0 0 18px; padding:0; }
+  .src { font-size:.9rem; color:var(--soft); }
+  .note { margin-top:18px; font-size:.9rem; color:var(--soft); border-top:1px solid var(--line); padding-top:12px; }
+  a { color: var(--green); }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="t-title">Poultry health helper</h1>
+  <p class="sub"><span id="t-for">For</span> {{ farm_name }}. <span id="t-warn">This is not a vet. If birds are dying fast, call a vet now.</span></p>
+
+  <form id="form" class="card" novalidate>
+    <label for="symptoms"><span id="t-symptoms">What do you see?</span>
+      <span class="hint" id="t-symptoms-hint">Age of the birds, signs, how many are sick, how many died.</span></label>
+    <textarea id="symptoms" maxlength="2000"></textarea>
+
+    <label for="photo"><span id="t-photo">Photo</span> <span class="hint" id="t-photo-hint">(optional) A clear photo of the sick bird, in daylight.</span></label>
+    <input id="photo" type="file" accept="image/*">
+    <img id="preview" alt="">
+
+    <div class="row">
+      <div>
+        <label for="language" id="t-language">Language</label>
+        <select id="language">
+          <option value="en">English</option>
+          <option value="sw">Kiswahili</option>
+        </select>
+      </div>
+    </div>
+
+    <button id="go" type="submit">Check my birds</button>
+    <div id="status" aria-live="polite"></div>
+    <div id="error" role="alert"></div>
+  </form>
+
+  <section id="result" hidden></section>
+</main>
+
+<script>
+const UI = {
+  en: {
+    title: "Poultry health helper", forWord: "For",
+    warn: "This is not a vet. If birds are dying fast, call a vet now.",
+    symptoms: "What do you see?", symptomsHint: "Age of the birds, signs, how many are sick, how many died.",
+    photo: "Photo", photoHint: "(optional) A clear photo of the sick bird, in daylight.",
+    language: "Language", go: "Check my birds",
+    working: "Checking... {s} seconds. This can take up to a minute.",
+    photoBad: "That file could not be read as a photo. Please try another one.",
+    network: "Could not reach the helper. Check your internet. If you see serious signs, call a vet now.",
+    timeout: "This is taking too long. Please try again. If you see serious signs, call a vet now.",
+    callVet: "Call a vet today.", vets: "Vets and agrovets",
+    likely: "Likely problem", confidence: "How sure", conf: {low: "low", medium: "medium", high: "high"},
+    unclear: "I cannot tell what is wrong from this. Please describe the birds in more detail: age, what you see, how many are sick. If you are worried, call a vet.",
+    aiDown: "The AI part did not answer, but the warning above still applies.",
+    treatment: "Treatment", medicines: "Medicines named by the sources", medNote: "Names only. Ask your vet or agrovet for the right product and dose.",
+    precautions: "What to do now", questions: "Questions to ask your vet", others: "Other possibilities", sources: "Pages that were checked"
+  },
+  sw: {
+    title: "Msaidizi wa afya ya kuku", forWord: "Kwa",
+    warn: "Huyu si daktari. Kuku wakifa haraka, piga simu kwa daktari wa mifugo sasa.",
+    symptoms: "Unaona nini?", symptomsHint: "Umri wa kuku, dalili, wangapi ni wagonjwa, wangapi wamekufa.",
+    photo: "Picha", photoHint: "(si lazima) Picha wazi ya kuku mgonjwa, mchana.",
+    language: "Lugha", go: "Angalia kuku wangu",
+    working: "Inaangalia... sekunde {s}. Inaweza kuchukua hadi dakika moja.",
+    photoBad: "Faili hiyo haikuweza kusomwa kama picha. Tafadhali jaribu nyingine.",
+    network: "Haikuweza kufikia huduma. Angalia intaneti yako. Ukiona dalili hatari, piga simu kwa daktari wa mifugo sasa.",
+    timeout: "Inachukua muda mrefu. Tafadhali jaribu tena. Ukiona dalili hatari, piga simu kwa daktari wa mifugo sasa.",
+    callVet: "Piga simu kwa daktari wa mifugo leo.", vets: "Madaktari wa mifugo na maduka ya dawa za mifugo",
+    likely: "Tatizo linalowezekana", confidence: "Uhakika", conf: {low: "mdogo", medium: "wa kati", high: "mkubwa"},
+    unclear: "Siwezi kujua tatizo ni nini kutokana na maelezo haya. Tafadhali eleza kuku zaidi: umri, unachoona, wangapi ni wagonjwa. Ukiwa na wasiwasi, piga simu kwa daktari wa mifugo.",
+    aiDown: "Sehemu ya AI haikujibu, lakini onyo lililo juu bado linatumika.",
+    treatment: "Matibabu", medicines: "Dawa zilizotajwa na vyanzo", medNote: "Majina tu. Muulize daktari au muuzaji wa dawa za mifugo dawa na kipimo sahihi.",
+    precautions: "Cha kufanya sasa", questions: "Maswali ya kumuuliza daktari", others: "Uwezekano mwingine", sources: "Kurasa zilizoangaliwa"
+  }
+};
+
+const $ = (id) => document.getElementById(id);
+let lang = "en";
+let photoBlob = null;
+
+function t(key) { return UI[lang][key]; }
+
+function applyLanguage() {
+  lang = $("language").value;
+  document.documentElement.lang = lang;
+  $("t-title").textContent = t("title");
+  $("t-for").textContent = t("forWord");
+  $("t-warn").textContent = t("warn");
+  $("t-symptoms").textContent = t("symptoms");
+  $("t-symptoms-hint").textContent = t("symptomsHint");
+  $("t-photo").textContent = t("photo");
+  $("t-photo-hint").textContent = t("photoHint");
+  $("t-language").textContent = t("language");
+  $("go").textContent = t("go");
+}
+$("language").addEventListener("change", applyLanguage);
+
+// Phone photos are often 4 to 8 MB. Shrink them in the browser before they are sent.
+function shrinkPhoto(file, maxSide = 1280, quality = 0.8) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("no blob")), "image/jpeg", quality);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("bad image")); };
+    img.src = url;
+  });
+}
+
+$("photo").addEventListener("change", async () => {
+  $("error").textContent = "";
+  photoBlob = null;
+  $("preview").style.display = "none";
+  const file = $("photo").files[0];
+  if (!file) return;
+  try {
+    photoBlob = await shrinkPhoto(file);
+    $("preview").src = URL.createObjectURL(photoBlob);
+    $("preview").style.display = "block";
+  } catch (e) {
+    $("photo").value = "";
+    $("error").textContent = t("photoBad");
+  }
+});
+
+function el(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+function list(items) {
+  const ul = el("ul", undefined, "plain");
+  items.forEach((x) => ul.appendChild(el("li", x)));
+  return ul;
+}
+function section(title) { return el("h2", title); }
+
+function render(data) {
+  const box = $("result");
+  box.replaceChildren();
+  const a = data.analysis;
+  const unclear = a && a.confidence === "cannot_tell";
+
+  if (data.call_vet_today) {
+    const banner = el("div", undefined, "banner");
+    banner.appendChild(el("strong", t("callVet")));
+    if (data.red_flags && data.red_flags.length) banner.appendChild(list(data.red_flags));
+    (data.notes || []).slice(1, -1).forEach((n) => banner.appendChild(el("p", n)));
+    const help = data.vet_help;
+    if (help) {
+      if (help.vets && help.vets.length) {
+        banner.appendChild(el("p", t("vets") + ":"));
+        banner.appendChild(list(help.vets.map((v) => v.name + (v.area ? ", " + v.area : "") + ": " + v.phone)));
+      } else if (help.fallback) {
+        banner.appendChild(el("p", help.fallback));
+      }
+    }
+    box.appendChild(banner);
+  }
+
+  if (!a) {
+    if (data.ai_error) box.appendChild(el("p", t("aiDown")));
+  } else if (unclear) {
+    const card = el("div", undefined, "card");
+    card.appendChild(el("p", t("unclear")));
+    if (a.summary) card.appendChild(el("p", a.summary));
+    box.appendChild(card);
+  } else {
+    const card = el("div", undefined, "card");
+    card.appendChild(el("h2", t("likely") + ": " + (a.likely_disease || "")));
+    const badge = el("span", t("confidence") + ": " + (t("conf")[a.confidence] || a.confidence), "badge " + a.confidence);
+    card.appendChild(badge);
+    card.appendChild(el("p", a.summary));
+
+    card.appendChild(section(t("treatment")));
+    card.appendChild(el("p", a.treatment_type));
+    if (a.medicines && a.medicines.length) {
+      card.appendChild(el("p", t("medicines") + ":"));
+      const ul = el("ul", undefined, "plain");
+      a.medicines.forEach((m) => {
+        const li = el("li", m.name + (m.note ? " (" + m.note + ") " : " "));
+        if (typeof m.source_url === "string" && m.source_url.startsWith("https://")) {
+          const link = el("a", m.source_title || m.source_url);
+          link.href = m.source_url; link.target = "_blank"; link.rel = "noopener noreferrer";
+          li.appendChild(link);
+        }
+        ul.appendChild(li);
+      });
+      card.appendChild(ul);
+      card.appendChild(el("p", t("medNote"), "src"));
+    }
+    if (a.precautions && a.precautions.length) { card.appendChild(section(t("precautions"))); card.appendChild(list(a.precautions)); }
+    if (a.questions_for_vet && a.questions_for_vet.length) { card.appendChild(section(t("questions"))); card.appendChild(list(a.questions_for_vet)); }
+    if (a.other_possibilities && a.other_possibilities.length) { card.appendChild(section(t("others"))); card.appendChild(list(a.other_possibilities)); }
+    box.appendChild(card);
+  }
+
+  if (data.sources && data.sources.length) {
+    const s = el("div", undefined, "src");
+    s.appendChild(section(t("sources")));
+    const ul = el("ul", undefined, "plain");
+    data.sources.slice(0, 6).forEach((x) => {
+      const li = el("li");
+      if (typeof x.url === "string" && x.url.startsWith("https://")) {
+        const link = el("a", x.title || x.url);
+        link.href = x.url; link.target = "_blank"; link.rel = "noopener noreferrer";
+        li.appendChild(link);
+      }
+      ul.appendChild(li);
+    });
+    s.appendChild(ul);
+    box.appendChild(s);
+  }
+
+  const notes = data.notes || [];
+  if (notes.length) box.appendChild(el("p", notes[notes.length - 1], "note"));
+  box.hidden = false;
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+$("form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  $("error").textContent = "";
+  $("result").hidden = true;
+  const button = $("go");
+  button.disabled = true;
+  const started = Date.now();
+  const timer = setInterval(() => {
+    $("status").textContent = t("working").replace("{s}", Math.round((Date.now() - started) / 1000));
+  }, 500);
+  $("status").textContent = t("working").replace("{s}", 0);
+
+  const body = new FormData();
+  body.append("symptoms", $("symptoms").value);
+  body.append("language", lang);
+  if (photoBlob) body.append("photo", photoBlob, "photo.jpg");
+
+  const controller = new AbortController();
+  const abort = setTimeout(() => controller.abort(), 100000);
+  try {
+    const response = await fetch("/api/triage", { method: "POST", body, signal: controller.signal });
+    const data = await response.json().catch(() => ({}));
+    if (response.ok) {
+      render(data);
+    } else {
+      $("error").textContent = data.error || t("network");
+      if (data.call_vet_today) render(data);  // the limit message still carries the red-flag warning
+    }
+  } catch (e) {
+    $("error").textContent = e.name === "AbortError" ? t("timeout") : t("network");
+  } finally {
+    clearTimeout(abort);
+    clearInterval(timer);
+    $("status").textContent = "";
+    button.disabled = false;
+  }
+});
+
+applyLanguage();
+</script>
+</body>
+</html>

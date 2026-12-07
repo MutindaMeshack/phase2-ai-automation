@@ -388,7 +388,7 @@ def test_a_serious_likely_disease_forces_call_a_vet(disease):
     assert result["call_vet_today"] is True
     assert result["report_to_county_vet"] is True
     assert result["notes"][0] == "Call a vet today."
-    assert T.SERIOUS_REASON in result["red_flags"]
+    assert T.say("serious_reason", "en") in result["red_flags"]
 
 
 def test_an_ordinary_disease_does_not_force_the_alarm():
@@ -408,3 +408,73 @@ def test_serious_disease_and_red_flag_together_do_not_duplicate_notes():
     answer = good_answer(likely_disease="Newcastle disease", medicines=[])
     result = T.triage(FakeClient(reply(answer)), "a hen with a twisted neck", DOMAINS)
     assert result["notes"].count("Call a vet today.") == 1
+
+
+# ---- photo and language (Day 33)
+
+PNG_B64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC"
+PHOTO = {"media_type": "image/png", "data": PNG_B64}
+
+
+def test_a_photo_is_sent_before_the_text():
+    client = FakeClient(reply(good_answer()))
+    T.triage(client, SYMPTOMS, DOMAINS, image=PHOTO)
+    content = client.messages.calls[0]["messages"][0]["content"]
+    assert [block["type"] for block in content] == ["image", "text"]
+    assert content[0]["source"] == {"type": "base64", "media_type": "image/png", "data": PNG_B64}
+
+
+def test_the_photo_is_sent_again_on_the_second_try():
+    bad = good_answer(treatment_type="Give 5 ml per litre")
+    client = FakeClient(reply(bad), reply(good_answer()))
+    T.triage(client, SYMPTOMS, DOMAINS, image=PHOTO)
+    second = client.messages.calls[1]["messages"][0]["content"]
+    assert second[0]["type"] == "image" and "dose" in second[1]["text"]
+
+
+@pytest.mark.parametrize("bad", [
+    {"media_type": "application/pdf", "data": "abc"}, {"media_type": "image/png", "data": ""},
+    {"media_type": "image/png"}, "not a dict", 5,
+])
+def test_a_malformed_photo_is_refused_before_any_ai_call(bad):
+    client = FakeClient()
+    with pytest.raises(T.InputProblem):
+        T.triage(client, SYMPTOMS, DOMAINS, image=bad)
+    assert client.messages.calls == []
+
+
+def test_the_prompt_mentions_the_photo_only_when_there_is_one():
+    assert "photo is attached" in T.system_prompt(has_image=True)
+    assert "photo is attached" not in T.system_prompt(has_image=False)
+
+
+def test_kiswahili_prompt_keeps_the_disease_name_in_english():
+    prompt = T.system_prompt(language="sw")
+    assert "Kiswahili" in prompt and "likely_disease in English" in prompt
+    assert "Answer in English" in T.system_prompt(language="en")
+
+
+def test_an_unknown_language_is_refused():
+    with pytest.raises(T.InputProblem):
+        T.triage(FakeClient(), SYMPTOMS, DOMAINS, language="fr")
+
+
+def test_kiswahili_notes_and_input_errors():
+    result = T.triage(FakeClient(reply(good_answer())), SYMPTOMS, DOMAINS, language="sw")
+    assert result["notes"][-1].startswith("Huu ni mwongozo")
+    with pytest.raises(T.InputProblem, match="Tafadhali"):
+        T.clean_symptoms("", "sw")
+
+
+@pytest.mark.parametrize("disease", ["Kideri", "Mafua ya ndege"])
+def test_serious_diseases_named_in_kiswahili_force_the_alarm(disease):
+    answer = good_answer(likely_disease=disease, medicines=[])
+    result = T.triage(FakeClient(reply(answer)), SYMPTOMS, DOMAINS, language="sw")
+    assert result["call_vet_today"] is True
+    assert result["notes"][0] == "Piga simu kwa daktari wa mifugo leo."
+
+
+@pytest.mark.parametrize("text_with_dose", ["Changanya mililita 5 kwa lita ya maji", "Toa vidonge 2", "Gramu 10 kila siku"])
+def test_doses_written_in_kiswahili_are_caught(text_with_dose):
+    with pytest.raises(T.CheckFailed):
+        T.check_analysis(json.dumps(good_answer(treatment_type=text_with_dose)), {GOOD_URL: "t"})

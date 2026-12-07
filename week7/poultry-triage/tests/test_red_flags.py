@@ -70,3 +70,37 @@ def test_empty_and_wrong_types_give_no_flags():
 
 def test_capital_letters_do_not_matter():
     assert ids("TWISTED NECK on one bird") == ["nervous_signs"]
+
+
+# ---- Kiswahili
+
+def test_kiswahili_signs_are_caught():
+    assert "nervous_signs" in ids("Shingo imepinda kwa kuku wawili")
+    assert "nervous_signs" in ids("kuku wawili hawawezi kusimama")
+    assert "nervous_signs" in ids("kuku wanatetemeka na wamepooza")
+    assert "swollen_head_or_dark_comb" in ids("kichwa kimevimba kwa kuku wawili")
+    assert "bloody_droppings" in ids("kuku wanaharisha damu, kinyesi chenye damu")
+
+
+def test_kiswahili_deaths_are_counted():
+    assert "sudden_or_many_deaths" in ids("kuku 5 wamekufa jana")
+    assert "sudden_or_many_deaths" in ids("wamekufa kuku 12 usiku")
+    assert "sudden_or_many_deaths" in ids("kuku watano wamekufa")
+    assert "sudden_or_many_deaths" in ids("kuku wengi wamekufa wiki hii")
+    assert "sudden_or_many_deaths" in ids("kuku wamekufa ghafla")
+    assert ids("kuku 2 wamekufa jana") == []
+
+
+def test_kiswahili_negation_stops_false_alarms():
+    assert ids("hakuna damu kwenye kinyesi") == []
+    assert ids("hakuna kuku aliyekufa, wanakula vizuri") == []
+
+
+def test_the_reason_comes_in_the_chosen_language():
+    en = find_red_flags("a hen with a twisted neck", "en")[0]["reason"]
+    sw = find_red_flags("a hen with a twisted neck", "sw")[0]["reason"]
+    assert en != sw and "Shingo" in sw
+
+
+def test_english_and_kiswahili_can_be_mixed_in_one_message():
+    assert set(ids("Kuku wangu 4 wamekufa, and one has a twisted neck")) == {"sudden_or_many_deaths", "nervous_signs"}
