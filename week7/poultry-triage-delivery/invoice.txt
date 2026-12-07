@@ -1,0 +1,9 @@
+Invoice #001: December 2026
+From: Muloft Systems, Nairobi
+To: Kabambe Poultry Farm
+
+Poultry Health Triage Assistant (web page, photo upload,
+English and Kiswahili, red-flag rules)                  KES 20,000
+Total due                                               KES 20,000
+
+Monthly support: KES 1,500 per month

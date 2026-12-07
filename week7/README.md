@@ -9,9 +9,6 @@ A web page where a farmer types the symptoms of a sick bird and uploads a photo.
 - [Sign-off email](poultry-triage/SIGN_OFF_EMAIL.md): the confirmation email for the client
 - [Project folder](poultry-triage): code and run steps, added as the build progresses
 
-## How to run
-TBA
-
 ## Safety design
 - Fixed red-flag rules run before the AI and cannot be overridden by it
 - The AI researches only the trusted websites in ``sources.txt``, and every medicine shows its source

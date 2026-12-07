@@ -1,6 +1,6 @@
 # Poultry Health Triage Assistant
 
-**Status:** Built and tested (Day 33). Web page, photo upload, English and Kiswahili, usage limits and logging are working locally. Deployment to Render and the client handover come next.
+**Status:** Live on Render: https://poultry-triage.onrender.com.
 
 A web page where a farmer types the symptoms of a sick bird and can add a photo. The app identifies the likely disease with a low, medium or high confidence label, researches trusted veterinary sources, and gives broad precautions, the type of treatment and established medicines with their sources, and a reminder to ask a vet or agrovet for the right product and dose. Serious signs always trigger "Call a vet today". It does not replace a vet.
 
@@ -54,6 +54,7 @@ By hand: a normal case, a case with a photo, an empty box, text that is too shor
 - The red-flag rules and the Kiswahili wording need review by a vet and a Swahili speaker before real farmers use them.
 - `vets.csv` is empty until real, checked contacts are added.
 - Usage counts are kept in memory and reset when the app restarts.
+- Free hosting sleeps when idle, so the first request each day can take about a minute.
 
 ## What I would fix with one more day
 1. Have a vet review 10 sample answers and the red-flag rules.
