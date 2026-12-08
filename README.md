@@ -1,22 +1,26 @@
 # Phase II: AI Automation
 
-My work from the AI Masterclass 2 program (Automate and Monetize AI Skills): working with APIs, AI, web apps, file automation and web scraping, one small project at a time.
+My work from the AI Masterclass 2 program (Automate and Monetize AI Skills): working with APIs, AI, web apps, file automation, web scraping and a full client project, one project at a time.
 
 ## Live demos
 | App | What it does | Link |
 |---|---|---|
+| Poultry Health Helper | Farmers describe sick birds (and add a photo) and get likely problem, precautions and questions for the vet, in English or Kiswahili. Fixed red-flag rules and safety checks. Simulated client: Kabambe Poultry Farm | [Live demo](https://poultry-triage.onrender.com/) |
 | Content Pipeline | Turns a topic into a blog post, five tweets and a LinkedIn post, with checks on every step | [Live demo](https://content-pipeline-yyhx.onrender.com/) |
 | Complaint Reply Drafter | Turns a customer complaint into a polite reply draft | [Live demo](https://complaint-reply-ke.onrender.com/) |
 | Egg Production Tracker | Flask app with a REST API and a password-protected web page | [Live demo](https://egg-tracker-guss.onrender.com/) |
 
-The free host sleeps when idle, so the first load can take about a minute. The AI demos have daily usage limits, so they may pause if the limit is used up. Login details for the egg tracker are available on request.
+The free host sleeps when idle, so the first load can take about a minute. The AI demos have daily usage limits, so they may pause if the limit is used up. Login details for the egg tracker are available on request. The Poultry Health Helper gives guidance, not a diagnosis, and does not replace a vet.
 
 ## Featured projects
 | Project | What it does | Folder |
 |---|---|---|
+| Poultry Health Triage Assistant | A client project: web page with photo upload, English and Kiswahili, researched answers with source checks, fixed red-flag rules the AI cannot override, usage limits, privacy-safe logs and 164 tests. Delivered as a package with README, user guide and walkthrough script (simulated client) | [week7/poultry-triage](week7/poultry-triage) |
 | Content Pipeline | A multi-step AI workflow: topic in, blog post, five tweets and a LinkedIn post out. Each step is checked, with 75 tests, a time limit and a review box for claims that need checking | [week6/content-pipeline](week6/content-pipeline) |
 | Complaint Reply Drafter | A deployed AI web app that drafts replies to customer complaints | [week4/complaint-reply](week4/complaint-reply) |
 | Egg Production Tracker | REST API (GET, POST, PUT, DELETE) plus a web page with login | [week4/egg-tracker](week4/egg-tracker) |
+| Invoice Reminder Tool | Drafts polite reminders for overdue invoices from an Excel sheet and runs on a schedule | [week5/invoice-reminders](week5/invoice-reminders) |
+| Shop Daily Sales Email | Builds an HTML sales report and emails it on a schedule | [week5/shop-sales-emailer](week5/shop-sales-emailer) |
 | Job Trend Scraper | Collects listings from a practice site into a CSV, with robots.txt checks and a delay between requests | [week5/job-trend-scraper](week5/job-trend-scraper) |
 | Document Sorter | Sorts and backs up files, with preview mode and logging | [week5/document-sorter](week5/document-sorter) |
 | Chama FAQ Bot | Answers chama members' questions from a knowledge base | [week3/chama-bot](week3/chama-bot) |
@@ -66,16 +70,20 @@ The free host sleeps when idle, so the first load can take about a minute. The A
 - **Day 28:** Productizing an AI app (config files, plain-language errors, client guide, service description); [Complaint Reply Client Pack](week6/complaint-reply-client-pack)
 - **Day 29:** Testing and reliability (pytest, fakes for the AI, retries and timeouts, safe error logging); tests added to the [Complaint Reply Client Pack](week6/complaint-reply-client-pack)
 - **Day 30:** Project: [Content Pipeline](week6/content-pipeline), a multi-step AI app (plan, blog post, five tweets, LinkedIn post) with checks on every step, cut-off detection, a time limit, usage limits, 75 tests and a web page. Deployed on Render: [live demo](https://content-pipeline-yyhx.onrender.com/)
-- **Day 32:** Building the core of the client project (red-flag rules, researched triage with source checks, 84 tests); [Poultry Health Triage Assistant](week7/poultry-triage)
-- **Day 33:** Completed and tested the Poultry Health Triage Assistant: web page, photo upload, English and Kiswahili, usage limits, logging, 164 automated tests. [week7/poultry-triage](week7/poultry-triage)
-- **Day 34:** Deployed the Poultry Health Triage Assistant to Render and wrote the client delivery package. Live: [poultry-triage.onrender.com](https://poultry-triage.onrender.com) · [week7/poultry-triage-delivery](week7/poultry-triage-delivery)
 
 ### Week 7: Client project
-- **Day 31:** Scoping a client project (brief, risks, milestones, price, sign-off email); [Poultry Health Triage Assistant](week7/poultry-triage) for Kabambe Poultry Farm
+- **Day 31:** Scoping a client project (brief, risks, milestones, price, sign-off email); [Poultry Health Triage Assistant](week7/poultry-triage) for Kabambe Poultry Farm (simulated client)
+- **Day 32:** Building the core (fixed red-flag rules, researched triage with source checks, 84 tests)
+- **Day 33:** Completing and testing: web page, photo upload, English and Kiswahili, usage limits, logging, 164 automated tests; [week7/poultry-triage](week7/poultry-triage)
+- **Day 34:** Deployed to Render and wrote the client delivery package. Live: [poultry-triage.onrender.com](https://poultry-triage.onrender.com) · [week7/poultry-triage-delivery](week7/poultry-triage-delivery)
+- **Day 35:** Delivery message, feedback request and retrospective; [DELIVERY.md](week7/poultry-triage/DELIVERY.md) and [RETROSPECTIVE.md](week7/RETROSPECTIVE.md)
+
+### Week 8: Launch your AI development service
+- **Day 36:** Service positioning: one-sentence service, three client types and ideal client; [week8/SERVICE.md](week8/SERVICE.md)
 
 ## Setup
 ```bash
-pip install requests python-dotenv anthropic flask beautifulsoup4 openpyxl pypdf python-docx pytest
+pip install requests python-dotenv anthropic flask beautifulsoup4 openpyxl pypdf python-docx pytest gunicorn
 ```
 
 Create a `.env` file in the project root (see `.env.example`). It is never committed.
@@ -92,9 +100,11 @@ GMAIL_ADDRESS=your_address_here
 GMAIL_APP_PASSWORD=your_app_password_here
 REPORT_TO=where_to_send_the_report
 ```
-Optional: `DAILY_LIMIT` and `HOURLY_PER_IP` set the usage limits for the complaint reply app and the content pipeline.
+Optional: `DAILY_LIMIT` and `HOURLY_PER_IP` set the usage limits for the complaint reply app, the content pipeline and the poultry helper.
 
-The client packs in week 6 (`complaint-reply-client-pack` and `content-pipeline`) also read business details from a `config.env` file in their own folder. Copy `config.env.example` to `config.env` and fill it in. It is never committed.
+The client packs (`week6/complaint-reply-client-pack` and `week6/content-pipeline`) also read business details from a `config.env` file in their own folder. Copy `config.env.example` to `config.env` and fill it in. It is never committed.
+
+The poultry helper (`week7/poultry-triage`) reads its own `.env` in its folder. Copy `.env.example` to `.env` and add your key. Optional settings there: `FARM_NAME`, `SEARCH_MODE` (`trusted` or `open`), `TRUST_PROXY` and `DISABLE_FILE_LOG`. See its README.
 
 Where to get keys: openweathermap.org, exchangerate-api.com, restcountries.com and the Anthropic Console.
 
@@ -146,22 +156,31 @@ python week6/pdf-qa/pdf_qa.py week6/pdf-qa/sample_contract.pdf
 python week6/brief-workflow/workflow.py "Campaign brief for Demo Tea Co. aimed at Nairobi offices" --sources week6/brief-workflow/sample_sources
 python week6/complaint-reply-client-pack/app.py
 python week6/content-pipeline/app.py                  # then open http://127.0.0.1:5000
+
+# Week 7
+python week7/poultry-triage/app.py                    # then open http://127.0.0.1:5000
+python week7/poultry-triage/run_cases.py --only 1     # try one sample case from the command line
+
+# Tests (run each project's tests separately)
 python -m pytest week6/complaint-reply-client-pack/tests -v
-python -m pytest week6/content-pipeline/tests -v      # run each project's tests separately
+python -m pytest week6/content-pipeline/tests -v
+python -m pytest week7/poultry-triage -q
 ```
 
 ## Deployment
-All live apps are deployed on Render from this repository. Each uses its own Root Directory. The content pipeline uses a longer timeout because it makes four AI calls per request.
+All live apps are deployed on Render from this repository. Each uses its own Root Directory. The content pipeline and the poultry helper use a longer timeout because each request makes several AI calls.
 
 | App | Root Directory | Start command |
 |---|---|---|
 | Egg Production Tracker | `week4/egg-tracker` | `gunicorn app:app --workers 1 --bind 0.0.0.0:$PORT` |
 | Complaint Reply Drafter | `week4/complaint-reply` | `gunicorn app:app --workers 1 --bind 0.0.0.0:$PORT` |
 | Content Pipeline | `week6/content-pipeline` | `gunicorn app:app --workers 1 --threads 4 --timeout 120 --bind 0.0.0.0:$PORT` |
+| Poultry Health Helper | `week7/poultry-triage` | `gunicorn app:app --workers 1 --threads 4 --timeout 120 --bind 0.0.0.0:$PORT` |
 
-Secrets and business settings are set in Render's Environment tab and are never in the code. The live content pipeline runs as a demo business with its own API key and a daily limit.
+Secrets and business settings are set in Render's Environment tab and are never in the code. The live AI demos run with their own API keys and a daily limit.
 
 ## Notes
 - Generated files (logs, CSV output, dummy test folders) are kept out of Git through `.gitignore`.
 - The scraper reads robots.txt, waits between requests and collects no personal data. See its README for the legal checks I would do before scraping a real site.
 - The AI projects produce drafts. A person should read and check them before anything is published or sent.
+- The Poultry Health Helper gives guidance, not a diagnosis. Its red-flag rules, Kiswahili wording and sample answers should be reviewed by a vet and a Swahili speaker before real farmers rely on it. Its README lists the known limits.
