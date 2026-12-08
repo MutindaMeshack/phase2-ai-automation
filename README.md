@@ -80,6 +80,7 @@ The free host sleeps when idle, so the first load can take about a minute. The A
 
 ### Week 8: Launch your AI development service
 - **Day 36:** Service positioning: one-sentence service, three client types and ideal client; [week8/SERVICE.md](week8/SERVICE.md)
+- **Day 37:** Upwork profile: specialist headline, outcome-led overview and five portfolio projects; [week8/day37-README.md](week8/day37-README.md)
 
 ## Setup
 ```bash
